@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerly</title>
+<meta name="description" content="Ledgerly — give every cedi a job">
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="#/"><span class="logo">₵</span>Ledgerly</a>
+  <nav class="nav" id="nav"><a href="#/" data-auth>Budget</a><a href="#/transactions" data-auth>Transactions</a><a href="#/accounts" data-auth>Accounts</a><a href="#/reports" data-auth>Reports</a></nav>
+  <div class="userbox"><span id="userbox"></span><button class="btn ghost menu-btn" aria-label="Menu" onclick="nav.classList.toggle('open')">☰</button></div>
+</div></header>
+<main id="view" class="wrap"></main>
+<script src="/client.js"></script><script src="/app.js"></script>
+</body>
+</html>
