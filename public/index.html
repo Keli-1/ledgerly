@@ -4,15 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ledgerly</title>
 <meta name="description" content="Ledgerly — give every cedi a job">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="topbar"><div class="wrap">
-  <a class="brand" href="#/"><span class="logo">₵</span>Ledgerly</a>
-  <nav class="nav" id="nav"><a href="#/" data-auth>Budget</a><a href="#/transactions" data-auth>Transactions</a><a href="#/accounts" data-auth>Accounts</a><a href="#/reports" data-auth>Reports</a></nav>
-  <div class="userbox"><span id="userbox"></span><button class="btn ghost menu-btn" aria-label="Menu" onclick="nav.classList.toggle('open')">☰</button></div>
+<div class="frame">
+<header class="topbar side"><div class="wrap">
+  <a class="brand" href="#/" title="Ledgerly"><span class="logo">L</span><span class="bname">Ledgerly</span></a>
+  <button class="btn ghost menu-btn" aria-label="Menu" onclick="nav.classList.toggle('open')">☰</button>
+  <nav class="nav" id="nav">
+    <a href="#/" data-auth title="Dashboard"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
+    <a href="#/budget" data-auth title="Budget"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg><span>Budget</span></a>
+    <a href="#/transactions" data-auth title="Transactions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Transactions</span></a>
+    <a href="#/accounts" data-auth title="Accounts"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6M15 21v-6M2 10l10-6 10 6"/></svg><span>Accounts</span></a>
+    <a href="#/reports" data-auth title="Reports"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></a>
+  </nav>
+  <div class="userbox"><span id="userbox"></span></div>
 </div></header>
-<main id="view" class="wrap"></main>
+<main id="view"></main>
+</div>
 <script src="/client.js"></script><script src="/app.js"></script>
 </body>
 </html>

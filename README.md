@@ -1,5 +1,7 @@
 # Ledgerly — Envelope budgeting
 
+![Screenshot](docs/screenshot.webp)
+
 Give every cedi a job: plan each month's money before spending it, across all your accounts.
 
 **Live demo:** https://keli-ledgerly.onrender.com *(free hosting: the first visit after a quiet spell can take up to a minute to wake up, and demo data resets then)*

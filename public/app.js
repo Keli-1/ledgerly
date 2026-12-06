@@ -17,7 +17,7 @@ function welcome() {
 async function budget(_, q, el) {
   guard(); const m = q.m || thisMonth(); const b = await api('/budget/' + m);
   if (!b.groups.length) { await api.post('/setup'); return budget(_, q, el); }
-  el.innerHTML = String(html`<div class="row between mb"><div class="monthnav"><a class="btn sm" href="#/?m=${shift(m, -1)}" aria-label="Previous month">‹</a><b>${monthName(m)}</b><a class="btn sm" href="#/?m=${shift(m, 1)}" aria-label="Next month">›</a>${m !== thisMonth() ? html`<a class="btn sm ghost" href="#/">Today</a>` : ''}</div>
+  el.innerHTML = String(html`<div class="row between mb"><div class="monthnav"><a class="btn sm" href="#/budget?m=${shift(m, -1)}" aria-label="Previous month">‹</a><b>${monthName(m)}</b><a class="btn sm" href="#/budget?m=${shift(m, 1)}" aria-label="Next month">›</a>${m !== thisMonth() ? html`<a class="btn sm ghost" href="#/budget">Today</a>` : ''}</div>
     <div class="row"><button class="btn sm" data-act="copy">Copy last month</button><button class="btn sm" data-act="goals">Fill from goals</button><button class="btn sm" data-act="addCat">+ Category</button></div></div>
   <div class="tbb ${b.toBudget < 0 ? 'over' : ''}"><div><div style="opacity:.85">${b.toBudget < 0 ? 'Overbudgeted' : 'Ready to assign'}</div><b>${fmt(b.toBudget)}</b></div>
     <div class="small" style="opacity:.9">Income this month ${fmt(b.income)} · Assigned ${fmt(b.budgeted)}${b.overspent ? ` · Overspent ${fmt(b.overspent)}` : ''}</div></div>
@@ -49,6 +49,39 @@ async function budget(_, q, el) {
         <label class="row" style="font-weight:500"><input type="checkbox" name="hidden"> Hide this category</label><button class="btn primary">Save</button></form>`),
       { onMount: (md, close) => md.querySelector('#ef').onsubmit = async (e) => { e.preventDefault(); const d = formData(e.target); d.hidden = !!d.hidden; await api.put('/categories/' + c.id, d); close(); budget(_, q, el); } }); },
   });
+}
+
+async function dashboard(_, __, el) {
+  guard(); const m = thisMonth(); const u = UI.user;
+  let b = await api('/budget/' + m); if (!b.groups.length) { await api.post('/setup'); b = await api('/budget/' + m); }
+  const [accts, tx, rep] = await Promise.all([api('/accounts'), api('/transactions?month=' + m), api('/reports?months=1')]);
+  const open = accts.filter((a) => !a.closed);
+  const spent = tx.filter((t) => t.amount < 0 && !t.transfer_id).reduce((s, t) => s - t.amount, 0);
+  const income = tx.filter((t) => t.amount > 0 && !t.transfer_id && t.payee !== 'Starting balance').reduce((s, t) => s + t.amount, 0);
+  const total = spent + income || 1; const pct = Math.round((income / total) * 100);
+  const status = (t) => (t.transfer_id ? ['Transfer', 'proc'] : t.amount > 0 ? ['Income', 'ok'] : !t.category_id ? ['No category', 'fail'] : ['Paid', 'proc']);
+  const ini = (n) => (n || '?').trim().slice(0, 1).toUpperCase();
+  el.innerHTML = String(html`<div class="dhead"><div class="greet"><span class="gav">${UI.avatar(u, 44)}</span><div><b>Greetings! 👋</b><small>Start your day with ${u.name.split(' ')[0]}</small></div></div>
+    <form class="dsearch" onsubmit="event.preventDefault();location.hash='#/transactions?q='+encodeURIComponent(this.q.value)"><span>⌕</span><input name="q" placeholder="Search payees" aria-label="Search transactions"></form>
+    <a class="btn acct" href="#/accounts">👤 My accounts ▾</a></div>
+  <div class="dgrid"><section>
+    <div class="row between"><h3>Accounts</h3><a class="muted small" href="#/accounts">See all</a></div>
+    <div class="bcards">${open.slice(0, 2).map((a, i) => html`<a class="bcard ${i ? 'light' : 'dark'}" href="#/transactions?account=${a.id}"><div class="row between"><b>${fmt(a.balance)}</b><span>⋮</span></div>
+      <div class="bcard__no">**** ${String(1000 + a.id * 137).slice(-4)} ◡</div><div class="row between"><span>${a.name}</span><span class="bcard__brand">${i ? html`<i class="tog"></i>` : a.type.toUpperCase()}</span></div></a>`)}
+      ${open.length ? '' : html`<a class="bcard light" href="#/accounts"><b>Add an account</b><span>Start tracking your money</span></a>`}</div>
+    <div class="qact"><a class="on" href="#/transactions"><i>⇄</i>Transactions</a><a href="#/budget"><i>▤</i>Budget</a><a href="#/accounts"><i>⌂</i>Accounts</a><a href="#/reports"><i>◔</i>Reports</a></div>
+    <h3>Recent activity</h3>
+    <div class="rtable"><div class="rhead"><span>Payee</span><span>Date</span><span>Status</span><span class="num">Amount</span></div>
+      ${tx.slice(0, 6).map((t) => { const [l, c] = status(t); return html`<a class="rrow" href="#/transactions?account=${t.account_id}"><span class="row" style="gap:12px;flex-wrap:nowrap"><i class="ava">${ini(t.payee)}</i><b>${t.payee || 'Transfer'}</b></span><span class="muted small">${date(t.date)}</span><span><em class="st ${c}">● ${l}</em></span>${amt(t.amount)}</a>`; })}
+      ${tx.length ? '' : html`<p class="muted small" style="padding:12px">No transactions this month yet.</p>`}</div>
+  </section>
+  <aside class="statp"><div class="row between"><h3>Statistic ⓘ</h3><span class="chip">This month</span></div>
+    <div class="donut" style="--p:${pct}"><div><small>Total</small><b>${fmt(spent + income)}</b></div><span class="tipb">${fmt(income)}</span></div>
+    <div class="legend"><span><i class="a"></i>Income</span><span><i class="b"></i>Spending</span></div>
+    <div class="plist">${rep.topPayees.slice(0, 5).map((p, i) => html`<a href="#/transactions?q=${encodeURIComponent(p.payee || '')}"><i class="pic ${i % 2 ? 'dk' : ''}">${ini(p.payee)}</i><div><b>${p.payee}</b><small>${p.n} ${p.n === 1 ? 'payment' : 'payments'} this month</small></div><span class="num">-${fmt(p.spent)}</span></a>`)}
+      ${rep.topPayees.length ? '' : html`<p class="muted small">Spending will show up here.</p>`}</div>
+    <div class="tbmini ${b.toBudget < 0 ? 'over' : ''}"><small>${b.toBudget < 0 ? 'Overbudgeted' : 'Ready to assign'}</small><b>${fmt(b.toBudget)}</b><a href="#/budget">Open budget →</a></div>
+  </aside></div>`);
 }
 
 function txForm(accounts, cats, t = {}, defaults = {}) {
@@ -162,7 +195,7 @@ async function reports(_, q, el) {
 }
 
 UI.router({
-  '/': budget, '/welcome': welcome, '/transactions': transactions, '/accounts': accounts, '/reports': reports,
+  '/': dashboard, '/budget': budget, '/welcome': welcome, '/transactions': transactions, '/accounts': accounts, '/reports': reports,
   '/profile': () => { const u = requireUser(); return html`<section class="auth-card card row">${UI.avatar(u, 56)}<div><h2 style="margin:0">${u.name}</h2><span class="muted">${u.email}</span></div></section>`; },
   '/login': () => authView({ title: 'Log in to Ledgerly', demo: [{ label: 'Demo budget', email: 'demo@ledgerly.test' }], onDone: () => (location.hash = '#/') }),
   '/register': () => authView({ mode: 'register', onDone: async () => { await api.post('/setup'); location.hash = '#/accounts'; toast('Add your first account to get started'); } }),
